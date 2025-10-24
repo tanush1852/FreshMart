@@ -1,0 +1,29 @@
+node_modules
+.DS_Store
+.env
+build
+dist
+.next
+.vercel
+*.log
+
+# OS generated files
+._*
+__MACOSX/
+
+# IDE Specific
+.idea/
+.vscode/
+
+# Dependency directories (already covered by node_modules but adding for clarity)
+frontend/node_modules
+backend/node_modules
+
+# Frontend specific ignores
+frontend/.env
+frontend/.next
+frontend/.cache
+
+# Backend specific ignores
+backend/dist
+```

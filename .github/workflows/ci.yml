@@ -1,0 +1,56 @@
+yaml
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - uses: actions/checkout@v3
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install Backend Dependencies
+        working-directory: ./FreshMart-main/backend
+        run: npm install
+
+      - name: Run Backend Tests (if any)
+        working-directory: ./FreshMart-main/backend
+        # Add your backend test command here.  Example:
+        run: echo "No backend tests defined"
+
+      - name: Build Frontend
+        working-directory: ./FreshMart-main/frontend
+        run: |
+          npm install
+          npm run build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v20
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }} # Required. Obtain from https://vercel.com/account/tokens
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }} # Required. Obtain from Vercel settings
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }} # Required. Obtain from Vercel settings
+          working-directory: ./FreshMart-main/frontend # Optional.
+          vercel-args: '--prod' #Optional.
+```

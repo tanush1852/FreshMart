@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  frontend:
+    build:
+      context: ./FreshMart-main/frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./FreshMart-main/frontend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - backend
+    stdin_open: true
+    tty: true
+    networks:
+      - app-network
+
+  backend:
+    build:
+      context: ./FreshMart-main/backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./FreshMart-main/backend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
