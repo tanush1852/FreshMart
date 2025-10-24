@@ -1,116 +1,139 @@
-# DEPLOYMENT.md
+DEPLOYMENT.md
+# FreshMart Deployment Guide
 
-## FreshMart Deployment Guide
+This guide outlines the steps required to deploy the FreshMart application.
 
-This document outlines the steps required to deploy the FreshMart application.
+## Prerequisites
 
-### Prerequisites
+*   Node.js and npm installed on your deployment server.
+*   A Git client for cloning the repository.
+*   Environment variables configured appropriately (see Configuration).
+*   (Optional) Vercel CLI installed for Vercel deployments.
 
-*   Node.js (v18 or higher) and npm installed on your deployment environment.
-*   Access to a suitable hosting platform (e.g., Vercel, AWS, Google Cloud, Azure).
-*   Environment variables configured for both the frontend and backend (see Configuration).
-*   A Git repository containing the FreshMart source code.
+## Deployment Steps
 
-### Deployment Steps
+### 1. Clone the Repository
 
-#### 1. Clone the Repository
-
-Clone the FreshMart repository to your deployment environment:
+Clone the FreshMart repository from your Git provider:
 
 ```bash
 git clone <repository_url>
 cd FreshMart-main
 ```
 
-#### 2. Backend Deployment
+### 2. Backend Deployment
 
-##### 2.1. Install Dependencies
+#### 2.1 Install Dependencies
 
-Navigate to the `backend` directory and install the required npm packages:
+Navigate to the backend directory and install the necessary dependencies:
 
 ```bash
 cd backend
 npm install
 ```
 
-##### 2.2. Configure Environment Variables
+#### 2.2 Configuration
 
-The backend likely requires environment variables for database connections, API keys, etc. Create a `.env` file in the `backend` directory or configure environment variables directly on your hosting platform.  Refer to the backend documentation or codebase for specific variable names and values.
+Configure the backend by setting the necessary environment variables.  These may include database connection strings, API keys, and other sensitive information.  Create a `.env` file or configure environment variables directly on your deployment platform. The specific variables needed depend on the application logic.
 
-##### 2.3. Deploy to Hosting Platform
+#### 2.3 Start the Backend Server
 
-The backend contains a `vercel.json` file, suggesting a deployment to Vercel is possible.  If deploying to Vercel, simply link your Vercel account to your Git repository and Vercel will handle the deployment process automatically based on the `vercel.json` configuration.
+Start the backend server using npm:
 
-For other hosting platforms (AWS, Google Cloud, Azure), follow their respective deployment procedures for Node.js applications.  This typically involves creating a server instance, configuring networking, and deploying the application code.
+```bash
+npm start
+```
 
-##### 2.4. Database Setup (if applicable)
+Alternatively, you can use a process manager like PM2 for production deployments:
 
-If the backend requires a database, ensure that the database is properly configured and accessible from the deployment environment. This may involve creating a database instance, configuring user credentials, and setting up network access rules.
+```bash
+npm install -g pm2
+pm2 start app.js
+```
 
-#### 3. Frontend Deployment
+#### 2.4 Vercel Deployment (Optional)
 
-##### 3.1. Install Dependencies
+If deploying to Vercel, the `vercel.json` file in the `backend` directory contains the configuration.  Run the following commands:
 
-Navigate to the `frontend` directory and install the required npm packages:
+```bash
+vercel
+```
+
+Follow the prompts to link your project and deploy.
+
+### 3. Frontend Deployment
+
+#### 3.1 Install Dependencies
+
+Navigate to the frontend directory and install the necessary dependencies:
 
 ```bash
 cd ../frontend
 npm install
 ```
 
-##### 3.2. Configure Environment Variables
+#### 3.2 Configuration
 
-The frontend may require environment variables for API endpoints, authentication keys, etc. Configure these variables in the `.env` file in the `frontend` directory or directly on your hosting platform.  Ensure that the `VITE_` prefix is used for variables to be accessible during the build process.
+Configure the frontend by setting the necessary environment variables. This is typically done by modifying the `.env` file in the `frontend` directory.  Environment variables might include API endpoints and other configuration settings.
 
-##### 3.3. Build the Application
+#### 3.3 Build the Frontend
 
-Build the production-ready frontend application:
+Build the frontend application for production:
 
 ```bash
 npm run build
 ```
 
-This will create a `dist` directory (or similar) containing the static assets for your application.
+This will create a `dist` directory (or similar) containing the production-ready files.
 
-##### 3.4. Deploy to Hosting Platform
+#### 3.4 Serve the Frontend
 
-The frontend also includes a `vercel.json`, making Vercel a suitable option. Deploy the `dist` directory to your chosen hosting platform. This typically involves configuring the platform to serve the static files from the `dist` directory.
+Serve the built frontend files using a static file server like `serve` or Nginx.
 
-##### 3.5. Configure Routing
+Using `serve`:
 
-Ensure that the frontend application is properly configured to route requests to the backend API. This may involve setting up proxy rules or configuring the frontend application to use the correct API endpoint.
-
-#### 4. Verification
-
-After deployment, verify that the application is functioning correctly by accessing it through a web browser. Test key features and functionality to ensure that everything is working as expected.
-
-### Configuration
-
-Both the frontend and backend require environment variables for proper operation.  Consult the respective `README.md` files and source code for a complete list of required variables.
-
-Example `.env` files:
-
-**backend/.env:**
-
-```
-PORT=3001
-DATABASE_URL=mongodb://<user>:<password>@<host>:<port>/<database>
-JWT_SECRET=your_secret_key
+```bash
+npm install -g serve
+serve dist
 ```
 
-**frontend/.env:**
+Alternatively, you can configure Nginx to serve the files from the `dist` directory.
 
+#### 3.5 Vercel Deployment (Optional)
+
+If deploying to Vercel, the `vercel.json` file in the `frontend` directory contains the configuration.  Run the following commands:
+
+```bash
+vercel
 ```
-VITE_API_BASE_URL=http://localhost:3001
-```
 
-### Troubleshooting
+Follow the prompts to link your project and deploy.
 
-*   **Application not accessible:** Check network configurations, firewall rules, and DNS settings.
-*   **API requests failing:** Verify API endpoints, authentication credentials, and CORS settings.
-*   **Frontend not rendering correctly:** Clear browser cache, check for JavaScript errors, and ensure that static assets are being served correctly.
-*   **Backend errors:** Check server logs for error messages and consult the backend documentation for troubleshooting steps.
+### 4. Environment Variables
 
-### Continuous Integration/Continuous Deployment (CI/CD)
+The following environment variables are likely required.  Consult the backend and frontend code for a complete list:
 
-Consider setting up a CI/CD pipeline to automate the deployment process. This can be achieved using tools such as GitHub Actions, GitLab CI, or Jenkins. The pipeline should automatically build and deploy the application whenever changes are pushed to the Git repository.
+*   **Backend:**
+    *   `DATABASE_URL`:  The connection string for the database.
+    *   `PORT`: The port the backend server will listen on (e.g., `3001`).
+    *   `JWT_SECRET`: Secret key for JWT authentication.
+*   **Frontend:**
+    *   `REACT_APP_API_BASE_URL`: The URL of the backend API.
+
+### 5. Post-Deployment Steps
+
+*   Verify that both the frontend and backend are running correctly.
+*   Monitor the application for any errors or performance issues.
+*   Configure logging and monitoring tools as needed.
+*   Set up automated deployments using CI/CD pipelines for future updates.
+
+### 6. Troubleshooting
+
+*   **Dependencies Installation Errors:** Ensure you have the correct version of Node.js and npm installed. Check for any conflicting dependencies.
+*   **Backend Server Not Starting:** Check the port configuration and ensure no other application is using the same port.
+*   **Frontend Not Displaying Correctly:** Verify the build process completed successfully and that the static files are being served correctly. Check the browser's developer console for any JavaScript errors.
+*   **API Requests Failing:** Ensure the `REACT_APP_API_BASE_URL` is correctly configured and that the backend server is running and accessible.
+
+### 7. CI/CD Integration
+
+For automated deployments, consider integrating with a CI/CD pipeline using tools like GitHub Actions, GitLab CI, or Jenkins. This will automate the build, test, and deployment process whenever changes are pushed to the repository.

@@ -1,5 +1,5 @@
 yaml
-name: CI/CD
+name: CI/CD Pipeline
 
 on:
   push:
@@ -12,45 +12,67 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [18.x, 20.x]
 
     steps:
-      - uses: actions/checkout@v3
-      - name: Use Node.js ${{ matrix.node-version }}
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'npm'
+          node-version: '18' # Or your preferred Node.js version
 
-      - name: Install Backend Dependencies
-        working-directory: ./FreshMart-main/backend
+      - name: Install Frontend Dependencies
+        working-directory: ./frontend
         run: npm install
 
-      - name: Run Backend Tests (if any)
-        working-directory: ./FreshMart-main/backend
-        # Add your backend test command here.  Example:
-        run: echo "No backend tests defined"
-
       - name: Build Frontend
-        working-directory: ./FreshMart-main/frontend
-        run: |
-          npm install
-          npm run build
+        working-directory: ./frontend
+        run: npm run build
+
+      - name: Install Backend Dependencies
+        working-directory: ./backend
+        run: npm install
+
+      - name: Lint Frontend
+        working-directory: ./frontend
+        run: npm run lint # Assuming you have a lint script
+
+      - name: Lint Backend
+        working-directory: ./backend
+        run: npm run lint # Assuming you have a lint script
+
+      - name: Test Frontend
+        working-directory: ./frontend
+        run: npm run test # Assuming you have a test script
+
+      - name: Test Backend
+        working-directory: ./backend
+        run: npm run test # Assuming you have a test script
+
+      - name: Upload Frontend Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: frontend-build
+          path: ./frontend/dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
+    environment:
+      name: Production # Or your deployment environment
 
-      - name: Deploy to Vercel
-        uses: amondnet/vercel-action@v20
+    steps:
+      - name: Download Frontend Artifact
+        uses: actions/download-artifact@v3
         with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }} # Required. Obtain from https://vercel.com/account/tokens
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }} # Required. Obtain from Vercel settings
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }} # Required. Obtain from Vercel settings
-          working-directory: ./FreshMart-main/frontend # Optional.
-          vercel-args: '--prod' #Optional.
+          name: frontend-build
+          path: ./frontend/dist
+
+      - name: Deploy to Vercel # Example Deployment - Adjust as needed
+        run: |
+          echo "Deploying to Vercel..."
+          # Replace with your Vercel deployment commands
+          # Example:
+          # vercel deploy --prod ./frontend/dist
 ```

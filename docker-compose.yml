@@ -15,8 +15,6 @@ services:
       - backend
     stdin_open: true
     tty: true
-    networks:
-      - app-network
 
   backend:
     build:
@@ -28,9 +26,5 @@ services:
       - /app/node_modules
     environment:
       - NODE_ENV=development
-    networks:
-      - app-network
-
-networks:
-  app-network:
-    driver: bridge
+    working_dir: /app
+    command: npm run dev

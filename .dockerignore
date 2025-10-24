@@ -1,29 +1,34 @@
 node_modules
-.DS_Store
 .env
 build
 dist
-.next
-.vercel
+.DS_Store
+**/node_modules
+**/build
+**/dist
+.idea
+.vscode
 *.log
+tmp
+tmp/*
+.tmp
+.tmp/*
+**/package-lock.json
+**/yarn.lock
 
-# OS generated files
+# macOS
+.DS_Store
 ._*
-__MACOSX/
+__MACOSX
 
-# IDE Specific
-.idea/
-.vscode/
-
-# Dependency directories (already covered by node_modules but adding for clarity)
-frontend/node_modules
+# Backend specific
 backend/node_modules
 
-# Frontend specific ignores
+# Frontend Specific
+frontend/node_modules
 frontend/.env
 frontend/.next
 frontend/.cache
 
-# Backend specific ignores
-backend/dist
-```
+#Vercel
+.vercel
